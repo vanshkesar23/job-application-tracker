@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ApplyTrack — Job Application Tracker</title>
+<style>
+:root{--bg:#07090f;--panel:#0e1220;--panel2:#12182b;--line:#232b45;--text:#f2f5ff;--muted:#94a3c7;--accent:#7c6cff;--accent2:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--blue:#60a5fa;--violet:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#2a2358 0,transparent 55%),radial-gradient(700px 400px at -10% 10%,#083344 0,transparent 50%),var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+h1{font-size:26px;letter-spacing:-.5px}h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.userbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:13px}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn{background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff}.btn:hover{filter:brightness(1.12)}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.ghost:hover{color:var(--text);border-color:var(--accent)}
+.small{padding:6px 10px;font-size:12px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:28px;display:block}.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pipeline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pipe{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer}
+.pipe.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.pipe b{font-size:20px;display:block}.pipe span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:16px;margin-bottom:14px}
+label{font-size:12px;color:var(--muted);display:block;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+input,select,textarea{width:100%;background:#0a0e1a;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar>*{flex:1;min-width:140px}.toolbar .grow{flex:2}
+.app{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:16px;padding:16px;margin-bottom:12px}
+.app-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.company{font-weight:800;font-size:17px}.role{color:var(--muted);font-size:14px;margin-top:2px}
+.badge{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.Applied{background:#1e3a5f;color:var(--blue)}.Test{background:#3b2f63;color:var(--violet)}.Interview{background:#4a3410;color:var(--amber)}.Offer{background:#064e3b;color:var(--green)}.Rejected{background:#4c1220;color:var(--red)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.notes{color:#cbd5f5;font-size:14px;margin-top:10px;line-height:1.5;white-space:pre-wrap}
+.overdue{color:var(--red);font-weight:700}.due{color:var(--amber);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{text-align:center;color:var(--muted);padding:48px 20px;border:1px dashed var(--line);border-radius:16px}
+.modal{position:fixed;inset:0;background:rgba(3,5,12,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;z-index:10}
+.modal .card{width:min(420px,100%);text-align:center}.modal p{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 6px}
+.hidden{display:none!important}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="modal" id="loginModal">
+  <div class="card">
+    <div class="mark" style="margin:0 auto 14px">A</div>
+    <h2 style="font-size:22px">Welcome to ApplyTrack</h2>
+    <p>Demo login — bas apna naam daalo. Koi password nahi, data sirf tumhare browser ke localStorage mein rehta hai.</p>
+    <label style="text-align:left">Your name</label>
+    <input id="loginName" placeholder="e.g. Vansh Kesar" autocomplete="name"/>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="login()">Start tracking →</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="mark">A</div><div><h1>Apply<span>Track</span></h1><div class="sub">Har application, ek pipeline. Applied → Offer.</div></div></div>
+    <div class="userbox"><div class="avatar" id="avatar">?</div><span id="who">Guest</span><button class="ghost small" onclick="logout()">Switch user</button></div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+  <section class="pipeline" id="pipeline"></section>
+
+  <div class="grid">
+    <form class="card" id="form">
+      <h2 id="formTitle">➕ Add application</h2>
+      <label>Company *</label><input id="company" required placeholder="e.g. Google"/>
+      <label>Role *</label><input id="role" required placeholder="e.g. SWE Intern"/>
+      <label>Job link</label><input id="link" type="url" placeholder="https://…"/>
+      <div class="row">
+        <div><label>Date applied</label><input id="date" type="date"/></div>
+        <div><label>Next follow-up</label><input id="followUp" type="date"/></div>
+      </div>
+      <div class="row">
+        <div><label>Source</label>
+          <select id="source"><option>LinkedIn</option><option>Company Website</option><option>Referral</option><option>Internshala</option><option>Naukri</option><option>Wellfound</option><option>College / Campus</option><option>Other</option></select></div>
+        <div><label>Status</label><select id="status"></select></div>
+      </div>
+      <label>Notes</label><textarea id="notes" rows="3" placeholder="Recruiter name, OA topics, referral by…"></textarea>
+      <button class="btn" style="width:100%;margin-top:16px" id="submitBtn">Add application</button>
+      <button type="button" class="ghost" style="width:100%;margin-top:8px" id="cancelEdit" onclick="resetForm()">Cancel edit</button>
+      <button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="loadDemo()">Load demo data</button>
+    </form>
+
+    <main>
+      <div class="toolbar">
+        <input class="grow" id="search" placeholder="🔍 Search company or role…"/>
+        <select id="filterStatus"><option value="">All statuses</option></select>
+        <select id="filterSource"><option value="">All sources</option></select>
+        <select id="sort"><option value="date-desc">Date: newest first</option><option value="date-asc">Date: oldest first</option><option value="followUp-asc">Follow-up: soonest first</option><option value="company-asc">Company A–Z</option></select>
+      </div>
+      <div id="list"></div>
+    </main>
+  </div>
+  <footer>ApplyTrack · Vanilla HTML/CSS/JS · Data saved locally in your browser (localStorage) · Built by Vansh Kesar</footer>
+</div>
+
+<script>
+/* Status pipeline as a fixed enum — order matters: index = stage progress.
+   Offer/Rejected are terminal states, so they sit outside linear advancement. */
+const STATUSES = ["Applied","Test","Interview","Offer","Rejected"];
+const NEXT = {Applied:"Test", Test:"Interview", Interview:"Offer"};
+const SOURCES = ["LinkedIn","Company Website","Referral","Internshala","Naukri","Wellfound","College / Campus","Other"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let user = localStorage.getItem("applytrack_user") || "";
+let apps = [];
+let editingId = null;
+
+const key = () => "applytrack_apps_" + user.toLowerCase().replace(/\s+/g,"_");
+function save(){ localStorage.setItem(key(), JSON.stringify(apps)); }
+function load(){ try{ apps = JSON.parse(localStorage.getItem(key())) || []; }catch{ apps = []; } }
+
+function login(){
+  const name = $("loginName").value.trim();
+  if(!name) return alert("Naam toh daalo bhai 🙂");
+  user = name; localStorage.setItem("applytrack_user", user);
+  $("loginModal").classList.add("hidden"); init();
+}
+function logout(){ localStorage.removeItem("applytrack_user"); user=""; $("loginName").value=""; $("loginModal").classList.remove("hidden"); }
+$("loginName").addEventListener("keydown", e => { if(e.key==="Enter") login(); });
+
+function init(){
+  $("who").textContent = user; $("avatar").textContent = user[0].toUpperCase();
+  load(); resetForm(); render();
+}
+
+function fillSelects(){
+  $("status").innerHTML = STATUSES.map(s=>`<option>${s}</option>`).join("");
+  $("filterStatus").innerHTML = `<option value="">All statuses</option>` + STATUSES.map(s=>`<option>${s}</option>`).join("");
+  $("filterSource").innerHTML = `<option value="">All sources</option>` + SOURCES.map(s=>`<option>${s}</option>`).join("");
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const data = { company:$("company").value.trim(), role:$("role").value.trim(), link:$("link").value.trim(),
+    date:$("date").value || new Date().toISOString().slice(0,10), followUp:$("followUp").value,
+    source:$("source").value, status:$("status").value, notes:$("notes").value.trim() };
+  if(editingId){ apps = apps.map(a => a.id===editingId ? {...a,...data} : a); }
+  else { apps.unshift({id: Date.now(), ...data}); }
+  save(); resetForm(); render();
+});
+
+function resetForm(){
+  editingId = null; $("form").reset();
+  $("date").value = new Date().toISOString().slice(0,10);
+  $("formTitle").textContent = "➕ Add application"; $("submitBtn").textContent = "Add application";
+  $("cancelEdit").classList.add("hidden");
+}
+function editApp(id){
+  const a = apps.find(x=>x.id===id); if(!a) return;
+  editingId = id;
+  ["company","role","link","date","followUp","source","status","notes"].forEach(f => $(f).value = a[f]||"");
+  $("formTitle").textContent = "✏️ Edit application"; $("submitBtn").textContent = "Save changes";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteApp(id){ if(confirm("Delete this application?")){ apps = apps.filter(a=>a.id!==id); save(); render(); } }
+function setStatus(id, status){ apps = apps.map(a=>a.id===id?{...a,status}:a); save(); render(); }
+
+function followUpLabel(a){
+  if(!a.followUp || ["Offer","Rejected"].includes(a.status)) return "";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((new Date(a.followUp+"T00:00:00") - today)/86400000);
+  if(diff < 0) return `<span class="overdue">⚠ Follow-up overdue (${-diff}d) · ${a.followUp}</span>`;
+  if(diff === 0) return `<span class="due">🔔 Follow up today</span>`;
+  if(diff <= 3) return `<span class="due">Follow-up in ${diff}d · ${a.followUp}</span>`;
+  return `<span>Follow-up ${a.followUp}</span>`;
+}
+
+function render(){
+  const counts = Object.fromEntries(STATUSES.map(s=>[s, apps.filter(a=>a.status===s).length]));
+  const active = apps.filter(a=>!["Offer","Rejected"].includes(a.status)).length;
+  const responded = apps.filter(a=>a.status!=="Applied").length;
+  const rate = apps.length ? Math.round(responded/apps.length*100) : 0;
+  $("stats").innerHTML = [
+    [apps.length,"Total applications"],[active,"In pipeline"],[counts.Interview,"Interviews"],
+    [counts.Offer,"Offers 🎉"],[rate+"%","Response rate"]
+  ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  const fs = $("filterStatus").value;
+  $("pipeline").innerHTML = STATUSES.map((s,i)=>`
+    <div class="pipe ${fs===s?"active":""}" onclick="toggleFilter('${s}')">
+      <b>${counts[s]}</b><span>${s}${i<3?" →":""}</span></div>`).join("");
+
+  const q = $("search").value.toLowerCase(), src = $("filterSource").value, sort = $("sort").value;
+  let list = apps.filter(a =>
+    (!fs || a.status===fs) && (!src || a.source===src) &&
+    (!q || (a.company+" "+a.role).toLowerCase().includes(q)));
+  list.sort((a,b)=>{
+    if(sort==="date-asc") return a.date.localeCompare(b.date);
+    if(sort==="company-asc") return a.company.localeCompare(b.company);
+    if(sort==="followUp-asc") return (a.followUp||"9999").localeCompare(b.followUp||"9999");
+    return b.date.localeCompare(a.date);
+  });
+
+  $("list").innerHTML = list.length ? list.map(a=>`
+    <article class="app">
+      <div class="app-top">
+        <div><div class="company">${esc(a.company)}</div><div class="role">${esc(a.role)}</div></div>
+        <span class="badge ${a.status}">${a.status}</span>
+      </div>
+      <div class="meta">
+        <span>📅 Applied ${esc(a.date)}</span><span>📌 ${esc(a.source)}</span>
+        ${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Job link ↗</a>`:""}
+        ${followUpLabel(a)}
+      </div>
+      ${a.notes?`<div class="notes">${esc(a.notes)}</div>`:""}
+      <div class="actions">
+        ${NEXT[a.status]?`<button class="btn small" onclick="setStatus(${a.id},'${NEXT[a.status]}')">Move to ${NEXT[a.status]} →</button>`:""}
+        ${a.status!=="Rejected"&&a.status!=="Offer"?`<button class="ghost small" onclick="setStatus(${a.id},'Rejected')">Mark rejected</button>`:""}
+        <button class="ghost small" onclick="editApp(${a.id})">Edit</button>
+        <button class="ghost small" onclick="deleteApp(${a.id})">Delete</button>
+      </div>
+    </article>`).join("")
+  : `<div class="empty"><b>Koi application nahi mili.</b><br/>Pehli application add karo, ya “Load demo data” try karo.</div>`;
+}
+function toggleFilter(s){ $("filterStatus").value = $("filterStatus").value===s ? "" : s; render(); }
+["search","filterStatus","filterSource","sort"].forEach(id => $(id).addEventListener("input", render));
+
+function loadDemo(){
+  const d = n => { const t=new Date(); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
+  apps = [
+    {id:1,company:"Google",role:"SWE Intern",link:"https://careers.google.com",date:d(-12),followUp:d(2),source:"Company Website",status:"Interview",notes:"Round 1 done — DSA + project discussion. Revise graphs."},
+    {id:2,company:"Microsoft",role:"SDE Intern",link:"",date:d(-8),followUp:d(0),source:"Referral",status:"Test",notes:"OA on Codility. Referred by senior."},
+    {id:3,company:"Flipkart",role:"SDE Intern",link:"",date:d(-20),followUp:"",source:"LinkedIn",status:"Offer",notes:"Offer received 🎉 Compare stipend + PPO chances."},
+    {id:4,company:"Zomato",role:"Frontend Intern",link:"",date:d(-3),followUp:d(4),source:"Wellfound",status:"Applied",notes:"React + TypeScript role."},
+    {id:5,company:"Amazon",role:"SDE Intern",link:"",date:d(-30),followUp:"",source:"Company Website",status:"Rejected",notes:"Rejected after OA. Improve DP speed."}
+  ];
+  save(); render();
+}
+
+fillSelects();
+if(user){ $("loginModal").classList.add("hidden"); init(); }
+</script>
+</body>
+</html>
